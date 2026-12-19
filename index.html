@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Arcane Workshop — 3-Day Web Demo. An incremental idle crafting game: stitch Spellwoven Hats, hire staff, fulfill Royal Contracts, and ascend to Aether. Your demo save carries into the full game." />
+  <meta name="theme-color" content="#090b10" />
+  <meta property="og:title" content="Arcane Workshop — Demo" />
+  <meta property="og:description" content="A 3-day web demo of Arcane Workshop, an incremental idle crafting &amp; ascension game." />
+  <title>Arcane Workshop — Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-bar">
+      <div class="title-group">
+        <h1>Arcane Workshop</h1>
+        <p class="subtitle">Arcane Fabrication &amp; Ascension — Demo</p>
+      </div>
+      <button id="btn-demo-pill" class="demo-pill" type="button" title="About the 3-Day Web Demo" aria-haspopup="dialog">DEMO</button>
+    </header>
+
+    <section class="resource-banner">
+      <div id="res-materials" class="res-card primary-res">
+        <span class="res-label">Arcane Materials</span>
+        <span id="disp-materials" class="res-value">0</span>
+        <span id="disp-mps" class="res-rate">+0 / sec</span>
+      </div>
+      <div id="res-gold" class="res-card gold-res unfold-hidden">
+        <span class="res-label">Arcane Gold</span>
+        <span id="disp-gold" class="res-value">0</span>
+        <span id="disp-gold-rate" class="res-rate">+0 / sec</span>
+      </div>
+      <div id="res-power" class="res-card power-res unfold-hidden">
+        <span class="res-label">Wizard Power</span>
+        <span id="disp-power" class="res-value">0</span>
+        <span id="disp-power-mult" class="res-rate">Production: 1.00x</span>
+      </div>
+      <div id="res-research" class="res-card research-res unfold-hidden">
+        <span class="res-label">Arcane Research</span>
+        <span id="disp-research" class="res-value">0</span>
+        <span id="disp-research-rate" class="res-rate">+0 / sec</span>
+      </div>
+      <div id="res-tomes" class="res-card tome-res unfold-hidden">
+        <span class="res-label">Arcane Tomes</span>
+        <span id="disp-tomes" class="res-value">0</span>
+        <span id="disp-tomes-bonus" class="res-rate">Unspent Boost: +0%</span>
+      </div>
+      <div id="res-ae" class="res-card ae-res unfold-hidden">
+        <span class="res-label">Aether Essences (AE)</span>
+        <span id="disp-ae" class="res-value">0</span>
+        <span id="disp-ae-bonus" class="res-rate">Synergy: 1.00x</span>
+      </div>
+      <div id="res-mw" class="res-card mw-res unfold-hidden">
+        <span class="res-label">Masterwork Mat.</span>
+        <span id="disp-mw" class="res-value">0</span>
+        <span id="disp-mw-rate" class="res-rate">+0 / sec</span>
+      </div>
+      <div id="res-divine-energy" class="res-card divine-energy-res unfold-hidden">
+        <span class="res-label">Divine Energy</span>
+        <span id="disp-divine-energy" class="res-value">1.00 / 1.00e308</span>
+        <span id="disp-divine-rate" class="res-rate">+0 / sec</span>
+      </div>
+      <div id="res-gp" class="res-card gp-res unfold-hidden">
+        <span class="res-label">Grimoire Power</span>
+        <span id="disp-gp" class="res-value">0</span>
+        <span id="disp-gp-bonus" class="res-rate">Resets: 0</span>
+      </div>
+      <div id="res-divine-wp" class="res-card divine-wp-res unfold-hidden">
+        <span class="res-label">Wizard Power</span>
+        <span id="disp-divine-wp" class="res-value">0</span>
+        <span id="disp-divine-wp-mult" class="res-rate">Carried + Conduits</span>
+      </div>
+    </section>
+
+    <div id="divine-star-progress-wrap" class="star-progress-wrap unfold-hidden">
+      <div class="star-progress-meta">
+        <span>First Star Ignition Progress (Goal: <strong>1.00e308</strong> Divine Energy)</span>
+        <strong id="disp-star-pct">0.0%</strong>
+      </div>
+      <div class="star-progress-track">
+        <div id="bar-star-progress" class="star-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="game-scroll">
+    <section id="action-bar" class="action-bar unfold-hidden">
+      <div class="prestige-boxes">
+        <div id="prestige-tome-card" class="prestige-card tome-card unfold-hidden">
+          <div class="prestige-info">
+            <strong>Prestige: Arcane Tomes</strong>
+            <span>Requires 1,200,000 Arcane Materials</span>
+            <span id="disp-tome-reset-note">Unlocks Research; keeps Gold, Shop, Power, Staff, Research &amp; Spells</span>
+          </div>
+          <button id="btn-prestige-tome" class="btn-prestige-tome" disabled>
+            <span id="disp-tome-btn-verb">Reset</span> for +<span id="disp-tome-gain">0</span> Tomes
+          </button>
+        </div>
+
+        <div id="prestige-ae-card" class="prestige-card ae-card unfold-hidden">
+          <div class="prestige-info">
+            <strong>Ascend: Aether Essences</strong>
+            <span id="disp-ae-req">Requires 30T Arcane Materials</span>
+            <span id="disp-ae-reset-note">Also resets Gold, Shop, Power, Staff, Research, Tomes &amp; Spells</span>
+          </div>
+          <button id="btn-prestige-ae" class="btn-prestige-ae" disabled>
+            <span id="disp-ae-btn-verb">Ascend</span> for +<span id="disp-ae-gain">0</span> AE
+          </button>
+        </div>
+
+        <div id="prestige-grimoire-card" class="prestige-card grimoire-card unfold-hidden">
+          <div class="prestige-info">
+            <strong>Grimoire Reset</strong>
+            <span id="disp-grimoire-req">Requires 1.00e12 Divine Energy</span>
+            <span id="disp-grimoire-note">Resets Conduits &amp; Energy; keeps GP, Upgrades, Trials, Secrets &amp; Carried WP</span>
+          </div>
+          <button id="btn-prestige-grimoire" class="btn-prestige-grimoire" disabled>
+            Burn Grimoire for +<span id="disp-grimoire-gain">0</span> GP
+          </button>
+        </div>
+
+        <div id="active-trial-bar" class="prestige-card trial-active-card unfold-hidden">
+          <div class="prestige-info">
+            <strong id="disp-active-trial-name">Active Trial</strong>
+            <span id="disp-active-trial-goal">Goal: 1.00e28 Divine Energy</span>
+            <span id="disp-active-trial-constraint">Constraint active</span>
+          </div>
+          <button id="btn-abandon-trial" class="btn-secondary">Exit Trial</button>
+        </div>
+
+        <div id="ignite-star-card" class="prestige-card star-ignite-card unfold-hidden">
+          <div class="prestige-info">
+            <strong>1.00e308 Divine Energy Reached!</strong>
+            <span>Your conduits blaze at the edge of creation. Ignite your First Star and write the Laws of a new realm.</span>
+          </div>
+          <button id="btn-ignite-star" class="btn-ignite-star">Ignite the First Star</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="discovery-banner" class="discovery-banner unfold-hidden" role="status" aria-live="polite">
+      <div class="discovery-banner-text">
+        <span id="disp-banner-title" class="discovery-banner-title">New Discovery!</span>
+        <span id="disp-banner-sub" class="discovery-banner-sub">Open the Codex to inspect.</span>
+      </div>
+      <div class="discovery-banner-actions">
+        <button id="btn-banner-codex" class="btn-banner-open">Codex</button>
+        <button id="btn-banner-dismiss" class="btn-banner-close" aria-label="Dismiss">&times;</button>
+      </div>
+    </div>
+
+    <main class="tab-content">
+      <!-- WORKSHOP -->
+      <div id="tab-workshop" class="tab-pane active">
+        <div class="pane-header">
+          <h2>Workshop Stations</h2>
+          <p>Craft <span class="craft-badge badge-wood">Wood</span> items from magical lumber and <span class="craft-badge badge-cloth">Cloth</span> items from magical cloth. Milestones at <strong>25, 50, 100, 200, 300, 400, and 500</strong> owned each grant a <strong>1.5x</strong> station multiplier.</p>
+        </div>
+
+        <div id="workshop-staff-banner" class="workshop-staff-banner">
+          <div class="ws-staff-left">
+            <span class="craft-badge badge-staff">Staff</span>
+            <span id="disp-ws-staff-count">Staff Fabricating: <strong>1</strong></span>
+          </div>
+          <span id="disp-ws-staff-output" class="ws-staff-output">+2.00/s base, +8% stations</span>
+        </div>
+
+        <div id="workshop-auto-paused-pill" class="auto-paused-pill unfold-hidden">
+          <span class="auto-paused-text">All Automations Paused (Secret Hunting Mode)</span>
+          <button id="btn-ws-resume-auto" class="btn-pill-resume">Resume</button>
+        </div>
+
+        <div class="buy-mode-bar" id="buy-mode-bar">
+          <span class="buy-mode-label">Buy amount:</span>
+          <button class="buy-mode-btn active" data-mode="1">x1</button>
+          <button class="buy-mode-btn" data-mode="10">x10</button>
+          <button class="buy-mode-btn" data-mode="25">x25</button>
+          <button class="buy-mode-btn" data-mode="max">Max</button>
+        </div>
+        <div id="station-list" class="grid-list"></div>
+      </div>
+
+      <!-- ARCANE SHOP -->
+      <div id="tab-arcane-shop" class="tab-pane">
+        <div id="shop-subnav" class="codex-subnav shop-subnav">
+          <button id="btn-shop-view-shop" class="codex-subbtn active" data-shopview="shop">Shop</button>
+          <button id="btn-shop-view-contracts" class="codex-subbtn" data-shopview="contracts">
+            Contracts (<span id="disp-sub-contracts-count">0/12</span>)<span id="contracts-sub-dot" class="sub-dot unfold-hidden"></span>
+          </button>
+        </div>
+
+        <div id="shop-shop-view">
+        <div class="pane-header">
+          <h2>Arcane Shop</h2>
+          <p>Spend <strong>Arcane Gold</strong> (earned from selling your workshop's station output) to hire <strong>Workshop Staff</strong> and buy lifestyle upgrades that raise <strong>Wizard Power</strong> (+2.5% Materials &amp; +0.6% Research/pt). Arcane Gold, Shop upgrades, and Staff <strong>persist through Arcane Tome prestiges</strong>, but <strong>reset on Aether ascensions</strong>.</p>
+        </div>
+
+        <div class="pane-header section-header">
+          <h3>Workshop Staffing</h3>
+          <p id="disp-shop-staff-note">Hired Staff automatically Fabricate Materials. Unlock Research on your first Tomes Prestige to assign Researchers.</p>
+        </div>
+        <div class="grid-list">
+          <div id="card-hire-staff" class="item-card hire-staff-card">
+            <div>
+              <div class="item-header">
+                <div class="item-title-group">
+                  <span class="item-title">Hire Workshop Staff</span>
+                  <span class="craft-badge badge-staff">Staff</span>
+                </div>
+                <span id="disp-shop-staff-count" class="item-count">1 / 15</span>
+              </div>
+              <p class="item-desc">Recruit another noble-house apprentice. Each Fabricator adds base Arcane Materials/sec and boosts all Workshop stations (or can be assigned to Research once unlocked).</p>
+            </div>
+            <div id="meta-hire-staff" class="item-meta">Fabricating: 1 | Researching: 0</div>
+            <button id="btn-hire-staff" class="btn-buy gold-buy">Hire Staff (120 Gold)</button>
+          </div>
+        </div>
+
+        <div class="pane-header section-header">
+          <h3>Lifestyle &amp; Workshop Upgrades</h3>
+          <p>Current Wizard Power: <strong id="disp-shop-power">0</strong> (<span id="disp-shop-power-mult">1.00x</span> production)</p>
+        </div>
+        <div id="gold-shop-list" class="grid-list"></div>
+        </div>
+
+        <div id="shop-contracts-view" class="unfold-hidden">
+          <div class="pane-header">
+            <h2>Royal Contracts</h2>
+            <p>Nobles, guilds, and the Crown post commissions for your workshop. Choose <strong>1 of 3</strong> offered Contracts — no timers, no cooldowns. Fulfill it to earn permanent <strong>Wizard Power</strong>, then 3 fresh offers are posted. Contract Wizard Power <strong>persists through Tomes, Aether &amp; Masterwork resets</strong>.</p>
+          </div>
+          <div class="codex-summary-bar contract-summary-bar">
+            <div class="codex-stat">
+              <span class="codex-stat-label">Completed</span>
+              <span id="disp-contracts-completed" class="codex-stat-val">0 / 12</span>
+            </div>
+            <div class="codex-stat">
+              <span class="codex-stat-label">Contract Power</span>
+              <span id="disp-contracts-wp" class="codex-stat-val">+0 WP</span>
+            </div>
+            <div class="codex-stat">
+              <span class="codex-stat-label">Total Wizard Power</span>
+              <span id="disp-contracts-total-power" class="codex-stat-val">0</span>
+            </div>
+          </div>
+          <div id="contracts-tier-status" class="contract-tier-status"></div>
+          <div id="contract-active-slot"></div>
+          <div class="pane-header section-header contract-offers-header">
+            <h3 id="contracts-offers-title">Choose 1 of 3 Contracts</h3>
+          </div>
+          <div id="contracts-offers-list" class="grid-list"></div>
+          <details class="contract-ledger">
+            <summary>Contract Ledger — 12 Demo Contracts + 6 Full Version</summary>
+            <div id="contracts-ledger-list" class="contract-ledger-list"></div>
+          </details>
+        </div>
+      </div>
+
+      <!-- INSTITUTION & RESEARCH -->
+      <div id="tab-institution" class="tab-pane">
+        <div class="pane-header">
+          <h2>Staff &amp; Arcane Research</h2>
+          <p>Assign your hired Staff between <strong>Fabricators</strong> (generating base Materials &amp; boosting stations) and <strong>Researchers</strong> (generating <strong>Arcane Research</strong>). Hire additional Staff in the <strong>Shop</strong> tab. Staff, Research, and breakthroughs <strong>persist through Tomes prestiges</strong>.</p>
+        </div>
+
+        <div id="staff-panel" class="item-card staff-panel">
+          <div class="staff-summary">
+            <div class="staff-counts">
+              <span class="staff-total-label">Total Staff: <strong id="disp-staff-total">1 / 15</strong></span>
+              <span id="disp-staff-unassigned" class="staff-unassigned none">Unassigned: 0</span>
+            </div>
+            <div class="staff-lean-row">
+              <span id="disp-institution-lean" class="lean-badge lean-artisan">Artisan Lean</span>
+              <span id="disp-institution-lean-detail" class="lean-detail">100% Artisan / 0% Scholar</span>
+            </div>
+          </div>
+
+          <div class="staff-actions">
+            <button id="btn-go-shop-hire" class="btn-secondary btn-go-shop">Hire More in Shop</button>
+            <button id="btn-unassign-all" class="btn-secondary btn-unassign-all">Unassign All</button>
+          </div>
+
+          <div class="staff-roles">
+            <div class="staff-role-row">
+              <div class="role-info">
+                <span class="role-name">Fabricators (Artisans)</span>
+                <span id="disp-artisan-effect" class="role-effect">+2.00/s base, +8% stations</span>
+              </div>
+              <div class="role-controls">
+                <button id="btn-artisan-minus" class="btn-step" aria-label="Unassign Fabricator">&minus;</button>
+                <span id="disp-artisans" class="role-count">1</span>
+                <button id="btn-artisan-plus" class="btn-step" aria-label="Assign Fabricator">+</button>
+                <button id="btn-artisan-max" class="btn-step btn-step-max">Max</button>
+              </div>
+            </div>
+
+            <div class="staff-role-row">
+              <div class="role-info">
+                <span class="role-name">Researchers (Scholars)</span>
+                <span id="disp-scholar-effect" class="role-effect">+0 Research/sec</span>
+              </div>
+              <div class="role-controls">
+                <button id="btn-scholar-minus" class="btn-step" aria-label="Unassign Researcher">&minus;</button>
+                <span id="disp-scholars" class="role-count">0</span>
+                <button id="btn-scholar-plus" class="btn-step" aria-label="Assign Researcher">+</button>
+                <button id="btn-scholar-max" class="btn-step btn-step-max">Max</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane-header section-header">
+          <h3>Arcane Research Breakthroughs</h3>
+          <p>Current Research: <strong id="disp-inst-research">0</strong> (<span id="disp-inst-research-rate">+0 / sec</span>) &bull; Unlocked: <strong id="disp-research-progress">0 / 12</strong></p>
+        </div>
+        <div id="research-list" class="grid-list"></div>
+      </div>
+
+      <!-- DISCOVERY CODEX, SECRETS & ACT I JOURNAL -->
+      <div id="tab-codex" class="tab-pane">
+        <div class="codex-subnav codex-subnav-3" role="tablist">
+          <button id="btn-codex-view-discoveries" class="codex-subbtn active" data-subview="discoveries">
+            Mainline (<span id="disp-sub-disc-count">0/8</span>)
+          </button>
+          <button id="btn-codex-view-secrets" class="codex-subbtn" data-subview="secrets">
+            Secrets (<span id="disp-sub-secrets-count">0/15</span>)<span id="secrets-sub-dot" class="sub-dot unfold-hidden"></span>
+          </button>
+          <button id="btn-codex-view-dsecrets" class="codex-subbtn unfold-hidden" data-subview="dsecrets">
+            Divine Secrets (<span id="disp-sub-dsecrets-count">0/20</span>)<span id="dsecrets-sub-dot" class="sub-dot unfold-hidden"></span>
+          </button>
+          <button id="btn-codex-view-journal" class="codex-subbtn" data-subview="journal">
+            Journal (<span id="disp-sub-journal-count">0/12</span>)<span id="journal-sub-dot" class="sub-dot unfold-hidden"></span>
+          </button>
+        </div>
+
+        <div id="codex-discoveries-view">
+          <div class="pane-header">
+            <h2>Mainline Discoveries</h2>
+            <p>Uncover <strong>Absorbable Arcane Orbs</strong> and <strong>Enchanted Garments &amp; Relics</strong> by meeting their workshop conditions. Each Mainline Discovery gilds its paired Workshop Station from <strong>arcane blue</strong> to <strong>masterwork gold</strong>. Persists through <strong>Tomes Prestiges</strong>; resets on <strong>Aether</strong> &amp; <strong>Masterwork</strong>.</p>
+          </div>
+
+          <div class="codex-summary-bar">
+            <div class="codex-stat">
+              <span class="codex-stat-label">Orbs Absorbed</span>
+              <strong id="disp-orbs-count" class="codex-stat-val">0 / 2</strong>
+              <span class="codex-stat-note">Resets on Aether/MW</span>
+            </div>
+            <div class="codex-stat">
+              <span class="codex-stat-label">Relics Active</span>
+              <strong id="disp-relics-count" class="codex-stat-val">0 / 4</strong>
+              <span class="codex-stat-note">No slot cap</span>
+            </div>
+            <div class="codex-stat">
+              <span class="codex-stat-label">Lifetime Found</span>
+              <strong id="disp-codex-lifetime" class="codex-stat-val">0 / 8</strong>
+              <span class="codex-stat-note">All runs</span>
+            </div>
+          </div>
+
+          <div class="pane-header section-header">
+            <h3>Absorbable Arcane Orbs</h3>
+            <p id="disp-orbs-limit-note">Discover Orbs and choose up to <strong>2</strong> to absorb per run to shape your build. Absorbed Orbs cannot be un-absorbed until your next Aether Ascension or Masterwork Reset.</p>
+          </div>
+          <div id="codex-orbs-list" class="grid-list"></div>
+
+          <div class="pane-header section-header">
+            <h3>Enchanted Garments &amp; Relics</h3>
+            <p>Institutional magic items crafted by your workshop. Once discovered, they activate immediately for the rest of your run.</p>
+          </div>
+          <div id="codex-relics-list" class="grid-list"></div>
+        </div>
+
+                <div id="codex-secrets-view" class="unfold-hidden">
+          <div class="pane-header">
+            <h2>Secret Discoveries</h2>
+            <p>Optional challenge-style discoveries hidden behind cryptic riddles. Once uncovered, every Secret stays <strong>permanently unlocked across all resets</strong> (Tomes, Aether &amp; Masterwork), granting a permanent global perk and a story dispatch. Tip: use <strong>Pause All Automations</strong> in the Aether tab when hunting build-specific Secrets.</p>
+          </div>
+
+          <div class="codex-summary-bar secrets-summary-bar">
+            <div class="codex-stat">
+              <span class="codex-stat-label">Secrets Found</span>
+              <strong id="disp-secrets-count" class="codex-stat-val secret-val">0 / 15</strong>
+              <span class="codex-stat-note">Permanent</span>
+            </div>
+            <div class="codex-stat">
+              <span class="codex-stat-label">Ivory Tower Timer</span>
+              <strong id="disp-ivory-timer" class="codex-stat-val">0:00 / 15:00</strong>
+              <span class="codex-stat-note">100% Scholars</span>
+            </div>
+            <div class="codex-stat">
+              <span class="codex-stat-label">Persistence</span>
+              <strong class="codex-stat-val secret-val">All Resets</strong>
+              <span class="codex-stat-note">Kept forever</span>
+            </div>
+          </div>
+
+          <div id="codex-secrets-list" class="grid-list"></div>
+        </div>
+
+        <div id="codex-dsecrets-view" class="unfold-hidden">
+          <div class="pane-header">
+            <h2>Divine Secret Discoveries</h2>
+            <p>Twenty cosmic challenges hidden across the Divine Plane. Every unlocked Divine Secret persists across all Grimoire Resets and is amplified by <strong>Echoes of the Mortal Realm</strong>. Found: <strong id="disp-dsecrets-count">0 / 20</strong> &bull; Secret Amp: <strong id="disp-secret-amp">1.00x</strong></p>
+          </div>
+          <div id="codex-dsecrets-list" class="grid-list"></div>
+        </div>
+
+        <div id="codex-journal-view" class="unfold-hidden">
+          <div class="pane-header">
+            <h2>Act I&ndash;III Chronicle &mdash; Story Journal</h2>
+            <p>Pure-narrative records of your institution's rise from royal scrutiny to challenging the Pantheon and igniting the First Star. Zero stat overhead; permanent across all resets. Unlocked: <strong id="disp-journal-progress">0 / 12</strong></p>
+          </div>
+          <div id="journal-list" class="grid-list"></div>
+        </div>
+      </div>
+
+      <!-- ARCANE TOMES -->
+      <div id="tab-tomes" class="tab-pane">
+        <div class="pane-header">
+          <h2>Arcane Tomes</h2>
+          <p>Prestige at <strong>1,200,000</strong> Arcane Materials to earn <strong>Arcane Tomes</strong> and unlock the <strong>Staff &amp; Research</strong> system. Spend Tomes on Workshop upgrades, Research Archive unlocks, and equippable Spells. Tome upgrades and Spells persist through Tomes prestiges and reset on Aether ascensions.</p>
+        </div>
+
+        <div class="pane-header section-header">
+          <h3>Research Archive Unlocks</h3>
+          <p>Expand your Institution's library to reveal Tier 2 and Tier 3 Arcane Research breakthroughs.</p>
+        </div>
+        <div id="tome-archives-list" class="grid-list"></div>
+
+        <div class="pane-header section-header">
+          <h3>Workshop &amp; Tome Upgrades</h3>
+          <p>Permanent enhancements to Materials, Staff output, and Tome generation.</p>
+        </div>
+        <div id="tome-upgrades-list" class="grid-list"></div>
+
+        <div class="pane-header section-header">
+          <h3>Arcane Spells</h3>
+          <p>Unlock Spells with Tomes and equip them into Focus Slots. Unlock <strong>Spell Empowerment</strong> in the Aether tab to upgrade Spells past Rank 1.</p>
+        </div>
+        <div class="equipped-bar" id="equipped-spells-bar">
+          <div class="equipped-title">Equipped Spells: <strong id="disp-equipped-count">0 / 1</strong></div>
+          <div class="equipped-list" id="equipped-spells-list"></div>
+        </div>
+        <div id="tome-spells-list" class="grid-list"></div>
+      </div>
+
+      <!-- AETHER ESSENCES -->
+      <div id="tab-ae" class="tab-pane">
+        <div class="pane-header">
+          <h2>Aether Essence Conduits</h2>
+          <p>Ascend at <strong id="disp-ae-tab-req">30T</strong> Arcane Materials. Unspent AE passively multiplies Arcane Materials. Aether is the automation and permanence tier: unlock <strong>Staff Steward</strong>, <strong>Station Automations</strong>, <strong>Spell Empowerment</strong>, <strong>Third Focus Slot</strong>, <strong>Eternal Archives</strong>, and <strong>Aetheric Mastery</strong>.</p>
+        </div>
+        <div id="ae-pause-bar" class="ae-pause-bar unfold-hidden">
+          <div class="ae-pause-info">
+            <strong>Global Automation Control</strong>
+            <span id="disp-ae-pause-status">Automations Active &mdash; pause all Station &amp; Staff auto-buyers to hunt Secret Discoveries.</span>
+          </div>
+          <button id="btn-pause-all-auto" class="btn-pause-auto">Pause All Automations</button>
+        </div>
+        <div id="ae-list" class="grid-list"></div>
+        <div id="demo-teaser-ae" class="demo-teaser-card">
+          <div class="demo-teaser-badge">FULL VERSION &bull; COMING TO GOOGLE PLAY</div>
+          <h3>Beyond Aether: Act II &amp; Act III</h3>
+          <p>The <strong>Masterwork Forge</strong>, the <strong>Divine Plane</strong>, the <strong>Grimoire</strong>, and the <strong>4 Celestial Trials</strong> await in the full game. Your demo save exports straight into it.</p>
+          <ul class="demo-teaser-list">
+            <li>Forge the 6 Masterwork Regalia</li>
+            <li>Enter the Divine Plane &mdash; 8 Cosmic Conduits to 1.00e308</li>
+            <li>Grimoire Prestige &amp; 20 Divine Secrets</li>
+            <li>Conquer the 4 Celestial Trials &amp; Ignite the First Star</li>
+          </ul>
+          <button class="btn-secondary demo-teaser-more" type="button">See Full Version Details</button>
+        </div>
+      </div>
+
+      <!-- MASTERWORK FORGE -->
+      <div id="tab-masterwork" class="tab-pane">
+        <div id="demo-teaser-mw" class="demo-teaser-card">
+          <div class="demo-teaser-badge">FULL VERSION &bull; MASTERWORK FORGE LOCKED</div>
+          <h3>The Masterwork Forge Awaits</h3>
+          <p>In the full game, forge the <strong>6 permanent Masterwork Regalia</strong> to complete Act II, then face the Pantheon in the <strong>Divine Plane</strong>, the <strong>Grimoire</strong>, and the <strong>4 Celestial Trials</strong> on the way to igniting your <strong>First Star (1.00e308)</strong>.</p>
+          <button class="btn-secondary demo-teaser-more" type="button">See Full Version Details</button>
+        </div>
+        <div class="pane-header demo-mw-content">
+          <h2>Masterwork Forge</h2>
+          <p>Forge the <strong>6 permanent Masterwork Regalia</strong> pieces to transcend mortal craft. Each piece requires <strong>Masterwork Materials</strong> and a specific <strong>same-run Discovery chain</strong>. Forging a piece triggers a <strong>Masterwork Reset</strong>: you keep your full <strong>Aether Essence &amp; Aether Upgrades</strong> (plus all forged Regalia), while resetting Stations, Shop, Staff, Tomes, Spells, Discoveries, and Masterwork Materials so you can chase a fresh Discovery build.</p>
+        </div>
+
+        <div id="demigod-banner" class="demigod-banner unfold-hidden">
+          <div class="demigod-badge">ACT II COMPLETE &bull; 6 / 6 REGALIA FORGED</div>
+          <h3>Demigod Ascension Attained!</h3>
+          <p>Your six Masterwork Regalia resonate as one, drawing the gaze of the Pantheon. Enter the <strong>Divine Plane</strong> to harvest Divine Energy, unlock the <strong>Grimoire Reset Layer</strong>, conquer the <strong>4 Celestial Trials</strong>, and ignite your own <strong>First Star (1.00e308)</strong>.</p>
+          <div class="demigod-actions">
+            <button id="btn-open-ponr" class="btn-divine-ascend">Enter the Divine Plane</button>
+          </div>
+        </div>
+
+        <div class="mw-summary-bar">
+          <div class="codex-stat">
+            <span class="codex-stat-label">Masterwork Mat.</span>
+            <strong id="disp-mw-tab-mat" class="codex-stat-val mw-val">0</strong>
+            <span id="disp-mw-tab-rate" class="codex-stat-note">+0 / sec</span>
+          </div>
+          <div class="codex-stat">
+            <span class="codex-stat-label">Regalia Forged</span>
+            <strong id="disp-mw-regalia-count" class="codex-stat-val mw-val">0 / 6</strong>
+            <span class="codex-stat-note">Permanent</span>
+          </div>
+          <div class="codex-stat">
+            <span class="codex-stat-label">Masterwork Resets</span>
+            <strong id="disp-mw-resets-count" class="codex-stat-val mw-val">0</strong>
+            <span class="codex-stat-note">Keeps full Aether</span>
+          </div>
+        </div>
+
+        <div class="mw-actions-bar">
+          <button id="btn-mw-reset-run" class="btn-secondary">Reset Run (Switch Orb Build)</button>
+        </div>
+
+        <div class="pane-header section-header">
+          <h3>Masterwork Regalia (6 Pieces)</h3>
+          <p>Complete each piece's same-run Discovery chain and gather Masterwork Materials to forge it permanently. Forge all 6 to unlock <strong>Demigod Ascension</strong>.</p>
+        </div>
+        <div id="mw-regalia-list" class="grid-list"></div>
+      </div>
+
+      <!-- ACT III: DIVINE CONDUITS -->
+      <div id="tab-conduits" class="tab-pane">
+        <div class="pane-header">
+          <h2>Divine Harvesting Conduits</h2>
+          <p>Mortal garments are behind you. Build cosmic conduits to harvest <strong>Divine Energy</strong> toward <strong>1.00e308</strong>. Every <strong>10 ranks</strong> of any Conduit permanently increases your <strong>Wizard Power</strong> during the run.</p>
+        </div>
+
+        <div id="divine-auto-paused-pill" class="auto-paused-pill unfold-hidden">
+          <span class="auto-paused-text">Divine Automations Paused (Quiet Cosmos Timer: <strong id="disp-quiet-timer">0:00 / 10:00</strong>)</span>
+          <button id="btn-divine-resume-auto" class="btn-pill-resume">Resume</button>
+        </div>
+
+        <div class="item-card divine-attune-card" id="divine-attune-card">
+          <div class="item-header">
+            <span class="item-title">Divine Attunement (Wizard Power)</span>
+            <span id="disp-attune-rank" class="item-count">Rank 0</span>
+          </div>
+          <p class="item-desc">Channel raw Divine Energy into permanent Wizard Power (<strong>+5 WP</strong> per rank, persists across Grimoire Resets). Total WP: <strong id="disp-attune-total-wp">0</strong> (<span id="disp-attune-breakdown">Carried 0 + Attuned 0 + Conduits 0</span>).</p>
+          <button id="btn-buy-attune" class="btn-primary">Attune (+5 WP) &mdash; 1.00e3 Energy</button>
+        </div>
+
+        <div class="buy-mode-bar" id="divine-buy-mode-bar">
+          <span class="buy-mode-label">Buy amount:</span>
+          <button class="divine-buy-mode-btn active" data-mode="1">x1</button>
+          <button class="divine-buy-mode-btn" data-mode="10">x10</button>
+          <button class="divine-buy-mode-btn" data-mode="25">x25</button>
+          <button class="divine-buy-mode-btn" data-mode="max">Max</button>
+        </div>
+
+        <div id="divine-station-list" class="grid-list"></div>
+      </div>
+
+      <!-- ACT III: GRIMOIRE POWER -->
+      <div id="tab-grimoire" class="tab-pane">
+        <div class="pane-header">
+          <h2>Grimoire Power &amp; Cosmic Upgrades</h2>
+          <p>Burn your Divine Conduits in a <strong>Grimoire Reset</strong> to condense <strong>Grimoire Power (GP)</strong>. Spend GP on cosmic multipliers, <strong>Secret Discovery amplification</strong>, automation, and the <strong>Star-Seed Catalyst</strong>.</p>
+        </div>
+
+        <div class="codex-summary-bar grimoire-summary-bar">
+          <div class="codex-stat">
+            <span class="codex-stat-label">Grimoire Power</span>
+            <strong id="disp-gp-tab-val" class="codex-stat-val gp-val">0</strong>
+            <span id="disp-gp-tab-pending" class="codex-stat-note">Pending: +0 GP</span>
+          </div>
+          <div class="codex-stat">
+            <span class="codex-stat-label">Secret Amplification</span>
+            <strong id="disp-gp-secret-amp" class="codex-stat-val gp-val">1.00x</strong>
+            <span id="disp-gp-secret-cap" class="codex-stat-note">Cap: 5.00x</span>
+          </div>
+          <div class="codex-stat">
+            <span class="codex-stat-label">Trials Cleared</span>
+            <strong id="disp-gp-trials-count" class="codex-stat-val gp-val">0 / 4</strong>
+            <span id="disp-gp-resets-count" class="codex-stat-note">0 Grimoire Resets</span>
+          </div>
+        </div>
+
+        <div id="divine-pause-bar" class="ae-pause-bar unfold-hidden">
+          <div class="ae-pause-info">
+            <strong>Divine Automation Control</strong>
+            <span id="disp-divine-pause-status">Automations Active &mdash; pause for 10 continuous minutes to uncover Quiet Cosmos.</span>
+          </div>
+          <button id="btn-pause-divine-auto" class="btn-pause-auto">Pause Divine Auto</button>
+        </div>
+
+        <div id="grimoire-upgrades-list" class="grid-list"></div>
+      </div>
+
+      <!-- ACT III: CELESTIAL TRIALS -->
+      <div id="tab-trials" class="tab-pane">
+        <div class="pane-header">
+          <h2>The 4 Celestial Trials</h2>
+          <p>The Pantheon challenges your right to birth a star. Enter a Trial to begin a restricted Grimoire run with <strong>zero timers</strong> &mdash; exit anytime. Reaching a Trial's Divine Energy goal completes it permanently and unlocks massive cosmic multipliers.</p>
+        </div>
+
+        <div id="trials-list" class="grid-list"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="tab-settings" class="tab-pane">
+        <div class="pane-header">
+          <h2>Settings &amp; Save</h2>
+          <p>Manage your local save, back up with Base64 export/import, or start fresh.</p>
+        </div>
+
+        <div class="item-card settings-card">
+          <div class="item-header">
+            <span class="item-title">Save Management</span>
+            <span class="item-count">v0.5</span>
+          </div>
+          <p class="item-desc">Progress autosaves locally every 15 seconds. <span id="disp-last-save">Not saved yet.</span></p>
+          <div class="settings-actions">
+            <button id="btn-save" class="btn-secondary">Save</button>
+            <button id="btn-export" class="btn-secondary">Export Save</button>
+            <button id="btn-import" class="btn-secondary">Import Save</button>
+            <button id="btn-hard-reset" class="btn-danger">Hard Reset</button>
+          </div>
+        </div>
+
+        <div class="item-card settings-note-card">
+          <div class="item-header">
+            <span class="item-title">Codex, Chronicle &amp; Regalia</span>
+            <span id="disp-settings-codex-ever" class="item-count">0 / 8 Lifetime</span>
+          </div>
+          <p class="item-desc">Current run: <strong id="disp-settings-codex-run">0 / 8</strong> discovered (<strong id="disp-settings-orbs">0 / 2</strong> Orbs absorbed) &bull; Mortal Secrets: <strong id="disp-settings-secrets">0 / 15</strong> &bull; Divine Secrets: <strong id="disp-settings-dsecrets">0 / 20</strong> &bull; Journal: <strong id="disp-settings-journal">0 / 12</strong> &bull; Offline Rate: <strong id="disp-settings-offline">40%</strong> &bull; Masterwork Regalia: <strong id="disp-settings-regalia">0 / 6</strong>.</p>
+          <button id="btn-settings-open-codex" class="btn-secondary">Open Discovery Codex</button>
+        </div>
+      </div>
+
+    </main>
+    </div>
+
+    <nav class="tab-nav" id="tab-nav">
+      <button class="tab-btn active mortal-tab-btn" data-tab="tab-workshop">Workshop</button>
+      <button class="tab-btn unfold-hidden mortal-tab-btn" data-tab="tab-arcane-shop">Shop</button>
+      <button class="tab-btn unfold-hidden mortal-tab-btn" data-tab="tab-institution">Staff</button>
+      <button class="tab-btn unfold-hidden divine-tab-btn" data-tab="tab-conduits">Conduits</button>
+      <button class="tab-btn unfold-hidden divine-tab-btn" data-tab="tab-grimoire">Grimoire</button>
+      <button class="tab-btn unfold-hidden divine-tab-btn" data-tab="tab-trials">Trials</button>
+      <button class="tab-btn unfold-hidden" data-tab="tab-codex" id="tab-btn-codex">Codex<span id="codex-nav-dot" class="tab-dot unfold-hidden"></span></button>
+      <button class="tab-btn unfold-hidden mortal-tab-btn" data-tab="tab-tomes">Tomes</button>
+      <button class="tab-btn unfold-hidden mortal-tab-btn" data-tab="tab-ae">Aether</button>
+      <button class="tab-btn unfold-hidden mortal-tab-btn" data-tab="tab-masterwork" id="tab-btn-masterwork">Masterwork<span id="mw-nav-dot" class="tab-dot unfold-hidden"></span></button>
+      <button class="tab-btn" data-tab="tab-settings">Settings</button>
+    </nav>
+
+    <!-- Point-of-No-Return Ascension Modal -->
+    <div id="ponr-modal" class="modal-backdrop unfold-hidden" role="dialog" aria-modal="true" aria-labelledby="ponr-title">
+      <div class="modal-card ponr-modal-card">
+        <div class="modal-badge">POINT OF NO RETURN &bull; ACT III</div>
+        <h2 id="ponr-title">Enter the Divine Plane?</h2>
+        <p class="modal-body">Ascending into the Divine Plane <strong>permanently locks the mortal workshop</strong>. Your total <strong>Wizard Power</strong> carries over permanently, and your unlocked Act I Secrets will be amplified by Grimoire Power &mdash; but any undiscovered Act I Secrets or incomplete Royal Contracts <strong>cannot be earned again until you start a New Game</strong>.</p>
+        <div class="ponr-stats">
+          <div class="ponr-stat-row"><span>Act I Mortal Secrets:</span><strong id="disp-ponr-secrets">0 / 15</strong></div>
+          <div class="ponr-stat-row"><span>Royal Contracts Completed:</span><strong id="disp-ponr-contracts">0 / 18</strong></div>
+          <div class="ponr-stat-row"><span>Wizard Power Carrying Over:</span><strong id="disp-ponr-wp">0 WP</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-ponr-stay" class="btn-secondary">Stay in Mortal Realm</button>
+          <button id="btn-ponr-ascend" class="btn-divine-ascend">Ascend to the Divine Plane</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Ignite the First Star Modal -->
+    <div id="victory-modal" class="modal-backdrop unfold-hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="modal-card victory-modal-card">
+        <div class="modal-badge victory-badge">FIAT LUX &bull; ARCANE WORKSHOP v1.0 COMPLETE</div>
+        <h2 id="victory-title">The First Star Ignites!</h2>
+        <p class="modal-body">Your workshop collapses into a blinding newborn sun. Orbiting worlds cool around your furnace as you inscribe the Laws of Magic for a brand-new realm &mdash; no longer a struggling apprentice, but the Patron Architect of a star.</p>
+        <div class="ponr-stats">
+          <div class="ponr-stat-row"><span>Total Play Time:</span><strong id="disp-vic-time">0.0h</strong></div>
+          <div class="ponr-stat-row"><span>Grimoire Resets:</span><strong id="disp-vic-resets">0</strong></div>
+          <div class="ponr-stat-row"><span>Mortal Secrets:</span><strong id="disp-vic-msecrets">0 / 15</strong></div>
+          <div class="ponr-stat-row"><span>Divine Secrets:</span><strong id="disp-vic-dsecrets">0 / 20</strong></div>
+          <div class="ponr-stat-row"><span>Royal Contracts:</span><strong id="disp-vic-contracts">0 / 18</strong></div>
+          <div class="ponr-stat-row"><span>Peak Wizard Power:</span><strong id="disp-vic-wp">0 WP</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-vic-endless" class="btn-divine-ascend">Continue in Endless Starforge</button>
+          <button id="btn-vic-newgame" class="btn-danger">Start Fresh Run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End of Demo Modal -->
+    <div id="demo-end-modal" class="modal-backdrop unfold-hidden" role="dialog" aria-modal="true" aria-labelledby="demo-end-title">
+      <div class="modal-card demo-end-modal-card">
+        <div id="demo-end-badge" class="modal-badge demo-end-badge">3-DAY WEB DEMO</div>
+        <h2 id="demo-end-title">Arcane Workshop — 3-Day Web Demo</h2>
+        <p id="demo-end-intro" class="modal-body"></p>
+        <div class="ponr-stats demo-stats">
+          <div class="ponr-stat-row"><span>Playtime:</span><strong id="disp-demo-playtime">0s</strong></div>
+          <div class="ponr-stat-row"><span>Royal Contracts Completed:</span><strong id="disp-demo-contracts">0 / 12</strong></div>
+          <div class="ponr-stat-row"><span>Mortal Secrets Discovered:</span><strong id="disp-demo-secrets">0 / 15</strong></div>
+          <div class="ponr-stat-row"><span>Peak Materials / sec:</span><strong id="disp-demo-peak-mps">0 / sec</strong></div>
+        </div>
+        <div class="demo-full-list-wrap">
+          <div class="demo-teaser-badge">FULL VERSION (COMING TO GOOGLE PLAY)</div>
+          <ul class="demo-teaser-list">
+            <li>6 Masterwork Regalia Pieces</li>
+            <li>Divine Plane Phase-Shift &mdash; 8 Cosmic Conduits to 1.00e308</li>
+            <li>Grimoire Prestige &amp; 20 Divine Secrets</li>
+            <li>4 Celestial Trials</li>
+            <li>Igniting the First Star</li>
+          </ul>
+        </div>
+        <div class="modal-actions demo-end-actions">
+          <a id="btn-demo-cta" class="btn-demo-cta" href="https://wizard-elid.itch.io/arcane-workshop-demo" target="_blank" rel="noopener">Follow &amp; Join Playtest on itch.io</a>
+          <button id="btn-demo-export" class="btn-secondary" type="button">Export Save for Full Game</button>
+          <button id="btn-demo-keep-playing" class="btn-secondary" type="button">Keep Playing Demo Sandbox</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export / Import Save Modal -->
+    <div id="save-io-modal" class="modal-backdrop unfold-hidden" role="dialog" aria-modal="true" aria-labelledby="save-io-title">
+      <div class="modal-card">
+        <h2 id="save-io-title">Save Export / Import</h2>
+        <p id="save-io-desc" class="modal-body">Copy your Base64 save string or paste one below to restore.</p>
+        <textarea id="save-io-textarea" class="save-io-textarea" rows="5" spellcheck="false"></textarea>
+        <div class="modal-actions">
+          <button id="btn-save-io-copy" class="btn-secondary">Copy</button>
+          <button id="btn-save-io-apply" class="btn-primary">Import Save</button>
+          <button id="btn-save-io-close" class="btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
