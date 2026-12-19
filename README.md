@@ -14,10 +14,6 @@ Zero build tools, zero dependencies: just static files (index.html, style.css, g
 - The **Masterwork Forge**, **Divine Plane**, **Grimoire**, and **4 Celestial Trials** are shown as Full Version teasers.
 - Saves use their own key (arcane_workshop_demo_v1) and **export cleanly into the full Arcane Workshop v1.0**.
 
-## Changing the Playtest / Feedback Link
-Edit the DEMO_CTA_URL constant at the very top of game.js (currently 'https://wizard-elid.itch.io/arcane-workshop-demo'). Swap in a Google Form, Discord invite, etc. The End-of-Demo button picks it up automatically.
-
-
 
 **Tags:** idle, incremental, magic, text-based, singleplayer
 
